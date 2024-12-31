@@ -8,11 +8,24 @@ module Utils
     fromList,
     printField,
     getPoint,
-    addPoints
+    addPoints,
+    height,
+    width,
+    findPositions,
+    isHorizontal,
+    toPoint,
+    fromPoint,
+    moveDirection,
+    moveForward,
+    turnLeft,
+    turnRight,
+    Direction (NORD, EAST, SOUTH, WEST),
+    DPoint,
   )
 where
 
 import Data.Char
+import Data.Hashable
 import Data.List
 import Data.Map qualified as M
 import Data.Set qualified as Set
@@ -59,3 +72,50 @@ printField vector = do
       printLines = map printLine field
       printLinesLn = map (`mappend` putStrLn "") printLines
   mconcat printLinesLn
+
+width :: Field a -> Int
+width = length . V.head
+
+height :: Field a -> Int
+height = length
+
+findPositions :: (a -> Bool) -> Field a -> [Point]
+findPositions filter field = [(x, y) | x <- [0 .. (width field) - 1], y <- [0 .. (height field) - 1], filter (getPoint field (x, y))]
+
+isHorizontal :: Point -> Bool
+isHorizontal (_, y) = y == 0
+
+data Direction = NORD | EAST | SOUTH | WEST deriving (Ord, Eq, Show, Enum)
+
+instance Hashable Direction where hashWithSalt = hashUsing fromEnum
+
+toPoint :: Direction -> Point
+toPoint NORD = (0, -1)
+toPoint EAST = (1, 0)
+toPoint SOUTH = (0, 1)
+toPoint WEST = (-1, 0)
+
+fromPoint :: Point -> Direction
+fromPoint (0, -1) = NORD
+fromPoint (1, 0) = EAST
+fromPoint (0, 1) = SOUTH
+fromPoint (-1, 0) = WEST
+fromPoint o = error $ "unkown direction: " ++ show o
+
+moveDirection :: Direction -> Point -> Point
+moveDirection d (px, py) =
+  let (dx, dy) = toPoint d
+   in (px + dx, py + dy)
+
+type DPoint = (Point, Direction)
+
+turnLeft :: DPoint -> DPoint
+turnLeft (p, NORD) = (p, WEST)
+turnLeft (p, d) = (p, pred d)
+
+turnRight :: DPoint -> DPoint
+turnRight (p, WEST) = (p, NORD)
+turnRight (p, d) = (p, succ d)
+
+moveForward :: DPoint -> DPoint
+moveForward (p, d) = (moveDirection d p, d)
