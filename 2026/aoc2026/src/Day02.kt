@@ -14,5 +14,10 @@ object Day02 {
     }
 
     fun run02(input: String) {
+        println(
+            input.trim().toCharArray()
+            .groupBy { it }
+            .map { (it.value.size - 1) * 6 + 5 }
+            .sum())
     }
 }
