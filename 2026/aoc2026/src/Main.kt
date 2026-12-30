@@ -1,6 +1,6 @@
 
 fun main() {
-    val input = String(String.Companion::class.java.getResourceAsStream("/1.txt")!!.readAllBytes())
+    val input = String(String.Companion::class.java.getResourceAsStream("/2.txt")!!.readAllBytes())
 
-    Day01.run02(input);
+    Day02.run01(input);
 }
