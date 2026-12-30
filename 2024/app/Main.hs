@@ -1,4 +1,4 @@
-import Day16_1
+import Day16_2
 
 main :: IO ()
 main = do
