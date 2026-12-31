@@ -1,48 +1,51 @@
 object Day04 {
     val possibles = listOf('r', 'o', 'y', 'g', 'b', 'v')
-    fun run01(input: String) {
-        println(
-            input.lines()
-                .filter { it.isNotBlank() }
-                .map {
-                    solveSingle(it.trim())
-                }.sum()
-        )
-    }
 
     fun solveSingle(code: String): Int {
-        val possibles = code.toCharArray().toList().distinct()
-        if (possibles.size == 1) {
-            return 1
-        }
-        for (length in 1..code.length) {
-            val sb = StringBuilder()
-            if (recursiveSearch(code, possibles, sb, length)) {
-                return length
+        var possibilities = listOf(Pair(StringBuilder(),0))
+
+        while (true) {
+            val newPossibilities = mutableListOf<Pair<StringBuilder,Int>>()
+            for (possibility in possibilities) {
+                val pattern = possibility.first
+                val toTry = if (code[pattern.length] == '?') possibles else listOf(code[pattern.length])
+                for (c in toTry) {
+                    pattern.append(c)
+                    if (tryPattern(code, pattern, pattern.length)) {
+                        println(possibility)
+                        return pattern.length
+                    }
+                    newPossibilities.add(Pair(StringBuilder(pattern),couldBePossible(code, pattern)))
+                    pattern.setLength(pattern.length - 1)
+                }
             }
+            possibilities = newPossibilities.groupBy { it.second }.entries.minBy { it.key }.value
         }
-        throw IllegalStateException("???")
     }
 
-    private fun recursiveSearch(code: String, possibles: List<Char>, sb: StringBuilder, length: Int): Boolean {
-        if (length == 0) {
-            return tryPattern(code, sb.toString())
-        }
-        for (c in possibles) {
-            sb.append(c)
-            if (recursiveSearch(code, possibles, sb, length - 1)) {
-                return true
+    private fun couldBePossible(code: String, pattern: StringBuilder): Int {
+        var i = pattern.length + 1
+        val length = code.length
+        while (i < length) {
+            if (tryPattern(code, pattern, i)) {
+                return i
             }
-            sb.setLength(sb.length - 1)
+            i++
         }
-        return false
+        println("!")
+        return i
     }
 
-    private fun tryPattern(code: String, pattern: String): Boolean {
+    private fun tryPattern(code: String, pattern: StringBuilder, patternLength: Int): Boolean {
+        if (pattern.isEmpty()) {
+            return false
+        }
         for (i in code.indices) {
             if (code[i] != '?') {
-                if (code[i] != pattern[i % pattern.length]) {
-                    return false
+                if ((i % patternLength) < pattern.length) {
+                    if (code[i] != pattern[i % patternLength]) {
+                        return false
+                    }
                 }
             }
         }
@@ -50,5 +53,7 @@ object Day04 {
     }
 
     fun run02(input: String) {
+        val code = input.lines().joinToString("").trim()
+        println(solveSingle(code))
     }
 }
